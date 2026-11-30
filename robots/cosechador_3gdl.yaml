@@ -85,3 +85,69 @@ puntos_demo_mm:
   - [-1656, 0, 630]
   - [1656, 0, 630]
   - [0, 0, 1065]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# SIMULACIÓN DEL MOTOR (opcional). Sin `simulacion.motores`, la placa virtual cumple cada orden al instante, como siempre.
+# Cada número lleva su origen: medido (con instrumento) | fuente (de un documento) | supuesto. Si falta el origen, o es
+# otro, el archivo no abre. Para probar otro motor basta cambiar un dato o poner otro nombre en `simulacion.motores`.
+# ---------------------------------------------------------------------------------------------------------------------
+
+# Masas del brazo en tres escenarios. NADA está medido: son los supuestos de la cuenta de pares (datos/scripts/pares).
+masas:
+  ligero_motor_en_la_base:
+    descripcion: Tubo de aluminio de 25 x 1.5 mm; el motor del codo va en la base y mueve el codo con banda o varilla
+    kg_por_metro:   {valor: 0.30, origen: supuesto, nota: "calculado de un tubo de aluminio de 25 x 1.5 mm, 2.70 g/cm3; el tubo mismo no está medido"}
+    motor_codo_kg:  {valor: 0.0,  origen: supuesto, nota: "el motor del codo va en la base"}
+    herramienta_kg: {valor: 0.15, origen: supuesto, nota: "falta pesar la herramienta"}
+    fruto_kg:       {valor: 0.20, origen: supuesto, nota: "aguacate Hass típico, sin pesar"}
+  ligero_motor_en_el_codo:
+    descripcion: El mismo tubo, con un motorreductor chico montado en el codo
+    kg_por_metro:   {valor: 0.30, origen: supuesto, nota: "el mismo tubo del escenario anterior"}
+    motor_codo_kg:  {valor: 0.60, origen: supuesto, nota: "motorreductor chico, sin elegir"}
+    herramienta_kg: {valor: 0.15, origen: supuesto, nota: "falta pesar la herramienta"}
+    fruto_kg:       {valor: 0.20, origen: supuesto, nota: "aguacate Hass típico, sin pesar"}
+  pesado:
+    descripcion: Perfil estructural de aluminio de unos 30 x 30 mm, motor grande en el codo, fruto grande
+    kg_por_metro:   {valor: 0.80, origen: supuesto, nota: "perfil de unos 30 x 30 mm, sin elegir"}
+    motor_codo_kg:  {valor: 1.00, origen: supuesto, nota: "motor grande, sin elegir"}
+    herramienta_kg: {valor: 0.30, origen: supuesto, nota: "falta pesar la herramienta"}
+    fruto_kg:       {valor: 0.30, origen: supuesto, nota: "fruto grande, sin pesar"}
+
+# Catálogo de motores: par máximo (N·m), velocidad máxima sin carga (grados/s) y retraso de respuesta (s).
+# Los tres primeros son de demostración (para ver un motor que alcanza y dos que no); los dos últimos son reales.
+motores:
+  holgado:   # par y velocidad de sobra
+    par_max_nm:             {valor: 1000, origen: supuesto, nota: "motor de demostración"}
+    velocidad_max_grados_s: {valor: 1000, origen: supuesto, nota: "motor de demostración"}
+    retraso_s:              {valor: 0.01, origen: supuesto, nota: "motor de demostración"}
+  sin_par:   # el hombro no puede sostener el brazo estirado (pide 10.4 N·m en el escenario ligero)
+    par_max_nm:             {valor: 5,    origen: supuesto, nota: "motor de demostración"}
+    velocidad_max_grados_s: {valor: 1000, origen: supuesto, nota: "motor de demostración"}
+    retraso_s:              {valor: 0.01, origen: supuesto, nota: "motor de demostración"}
+  lento:     # par de sobra, pero más lento que los 300 grados por segundo que ordena el planeador
+    par_max_nm:             {valor: 1000, origen: supuesto, nota: "motor de demostración"}
+    velocidad_max_grados_s: {valor: 100,  origen: supuesto, nota: "motor de demostración"}
+    retraso_s:              {valor: 0.01, origen: supuesto, nota: "motor de demostración"}
+  ak80_64:
+    par_max_nm:             {valor: 120,  origen: fuente,   nota: "página del fabricante, 26-nov-2026; el par es de pico"}
+    velocidad_max_grados_s: {valor: 450,  origen: fuente,   nota: "página del fabricante, 26-nov-2026; sin carga"}
+    retraso_s:              {valor: 0.02, origen: supuesto, nota: "sin dato del fabricante"}
+  sg90:
+    par_max_nm:             {valor: 0.18, origen: fuente,   nota: "copia de la hoja de datos; la otra copia dice 0.12 N·m"}
+    velocidad_max_grados_s: {valor: 600,  origen: fuente,   nota: "copia de la hoja de datos; sin carga"}
+    retraso_s:              {valor: 0.02, origen: supuesto, nota: "sin dato del fabricante"}
+
+simulacion:
+  # motores: [holgado, holgado, holgado]   # un nombre por articulación; ausente = la placa virtual de siempre
+  escenario: ligero_motor_en_la_base       # el que usa el programa; el reporte siempre corre los tres
+  postura_inicial: home                    # home, o los ángulos de servo, p. ej. [90, 60, 120]
+  # Lazo de posición genérico del motor: par = Kp·error + Ki·∫error − Kd·velocidad, recortado al par máximo del motor.
+  # El lazo es IGUAL para todos los motores (así el reporte no le achaca al par lo que es del lazo): con ω = 2π·frecuencia
+  # y I la inercia del brazo recto en cada articulación, Kp = ω²·I, Kd = 2·amortiguamiento·ω·I y Ki = Kp / tiempo integral.
+  frecuencia_lazo_hz: {valor: 10, origen: supuesto, nota: "ancho de banda típico de un lazo de posición; el del motor real no se conoce"}
+  amortiguamiento:   {valor: 1.0, origen: supuesto, nota: "crítico; el control del motor real no se conoce"}
+  tiempo_integral_s: {valor: 0.25, origen: supuesto, nota: "el control del motor real no se conoce"}
+  paso_ms: 1                # paso del cálculo
+  asentamiento_s: 3         # cuánto se espera tras la última orden antes de medir dónde quedó el brazo
+  umbral_punta_mm: 40       # requisito R1: lo más que puede alejarse la punta de lo ordenado
+  puesta_al_dia_s: 3        # solo en la aplicación: lo más que se simula entre dos órdenes; el resto de una pausa se salta

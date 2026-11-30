@@ -171,7 +171,7 @@ class VentanaPrincipal(QtWidgets.QMainWindow):
         # ESP32 REAL SI HAY ROBOT_PUERTO; SI NO, LA VIRTUAL. SIEMPRE DENTRO DE LA GUARDIA DE SALIDA: ES EL ÚNICO CAMINO A LA
         # PLACA (SIN PARÁMETRO NI AJUSTE QUE LA QUITE). EL RELOJ SOLO SE INYECTA PARA QUE LAS PRUEBAS COMPARTAN EL SUYO FALSO:
         # LA GUARDIA LO LEE SIEMPRE DE `self.reloj`, ASÍ QUE CAMBIARLO DESPUÉS TAMBIÉN VALE
-        crudo = enlace or abrir_enlace(rangos=[(j.servo.minimo, j.servo.maximo) for j in robot.articulaciones])
+        crudo = enlace or abrir_enlace(rangos=[(j.servo.minimo, j.servo.maximo) for j in robot.articulaciones], robot=robot)
         self.reloj = reloj
         self.enlace = GuardiaDeSalida(crudo, robot, reloj=lambda: self.reloj())
         self._gesto_avisado = False          # YA SE AVISÓ «SIGUE DETENIDO» EN ESTE ARRASTRE: NO SE REPITE HASTA SOLTAR EL SLIDER

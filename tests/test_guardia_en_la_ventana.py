@@ -539,15 +539,18 @@ def _llamadas_a_enviar():
 
 
 def test_gs12_en_la_app_solo_la_guardia_le_habla_al_enlace_crudo():
-    """Dos lugares llaman `.enviar(`: la guardia (a su enlace crudo, `self._enlace`) y la ventana (a `self.enlace`, que es la
-    guardia). Un tercer lugar, o la ventana llamando a otra cosa, es un camino que rodea la guardia."""
-    permitidas = {("cosechador/hardware/guardia.py", "self._enlace"), ("cosechador/ui/ventana.py", "self.enlace")}
+    """Tres lugares llaman `.enviar(`: la guardia (a su enlace crudo, `self._enlace`), la ventana (a `self.enlace`, que es la
+    guardia) y el reporte del simulador (a `guardia`, la que le entrega `hardware.motor.guardia_con_motor`, ya puesta
+    delante de la placa con motor). Otro lugar, o uno de estos llamando a otra cosa, es un camino que rodea la guardia."""
+    permitidas = {("cosechador/hardware/guardia.py", "self._enlace"), ("cosechador/ui/ventana.py", "self.enlace"),
+                  ("cosechador/simular.py", "guardia")}
     assert set(_llamadas_a_enviar()) == permitidas, _llamadas_a_enviar()
 
 
 def test_gs12_solo_la_ventana_fuera_del_paquete_hardware_abre_o_construye_un_enlace():
     """Quien importe `abrir_enlace` o las clases del enlace fuera de hardware/ puede hablarle a la placa sin guardia."""
-    nombres = ("abrir_enlace", "Enlace", "ESP32Virtual", "ESP32Serial", "dispositivo")
+    nombres = ("abrir_enlace", "Enlace", "ESP32Virtual", "ESP32Serial", "dispositivo",
+               "ESP32ConMotor", "placa_con_motor", "enlace_con_motor")   # LA PLACA CON MOTOR TAMBIÉN ES UN ENLACE CRUDO
     fuera = {}
     for ruta in sorted(glob.glob(os.path.join(CARPETA_REPO, "cosechador", "**", "*.py"), recursive=True)):
         rel = os.path.relpath(ruta, CARPETA_REPO)

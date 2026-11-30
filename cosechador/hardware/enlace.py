@@ -124,11 +124,20 @@ class Enlace:
         self.dispositivo.close()
 
 
-def abrir_enlace(puerto=None, rangos=RANGOS_FIRMWARE):
+def abrir_enlace(puerto=None, rangos=RANGOS_FIRMWARE, robot=None, reloj=time.monotonic):
     """Abre la placa real si hay puerto (argumento o ROBOT_PUERTO); si no, la ESP32 virtual.
 
     `rangos` (min, max) por servo configuran la virtual; deben coincidir con lo que valida el
     firmware real, que los trae escritos en el .ino.
+
+    `robot`: si el archivo del robot eligió motores (`simulacion.motores`) y no hay puerto, la virtual lleva un brazo
+    simulado detrás (hardware/motor.py), con tope de puesta al día (una pausa larga no se integra entera). Sin motores
+    elegidos, o con puerto, nada cambia. `reloj` solo lo usa esa placa (se inyecta en las pruebas).
     """
     puerto = puerto or os.environ.get("ROBOT_PUERTO")
-    return Enlace(ESP32Serial(puerto) if puerto else ESP32Virtual(rangos))
+    if puerto:
+        return Enlace(ESP32Serial(puerto))
+    if robot is not None and robot.simulacion.motores:
+        from .motor import enlace_con_motor   # AQUÍ Y NO ARRIBA: motor.py importa este módulo
+        return enlace_con_motor(robot, reloj=reloj, puesta_al_dia_s=robot.simulacion.puesta_al_dia_s)   # LA DE LA APLICACIÓN LLEVA TOPE
+    return Enlace(ESP32Virtual(rangos))

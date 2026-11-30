@@ -921,6 +921,9 @@ def secciones(datos):
         "articulaciones[2].servo": datos["articulaciones"][2]["servo"], "camara": datos["camara"],
         "vision": datos["vision"], "vision.verde": datos["vision"]["verde"], "vision.cafe": datos["vision"]["cafe"],
         "movimiento": datos["movimiento"],
+        # SIMULACIÓN DEL MOTOR (30-nov): UN ESCENARIO DE MASAS, UN DATO CON ORIGEN, UN MOTOR Y LA SECCIÓN `simulacion`
+        "masas.pesado": datos["masas"]["pesado"], "masas.pesado.fruto_kg": datos["masas"]["pesado"]["fruto_kg"],
+        "motores.lento": datos["motores"]["lento"], "simulacion": datos["simulacion"],
     }
 
 
@@ -943,8 +946,8 @@ def test_p13_largo_con_mayuscula_ya_no_abre_con_herramienta_cero(datos_yaml):
     assert "'Largo'" in texto and "en efector" in texto and "¿Será 'largo'?" in texto  # CUÁL, DÓNDE Y CUÁL ERA
 
 
-def test_p13_las_11_secciones_del_archivo_estan_en_la_prueba():
-    assert len(SECCIONES) == 11 and len(LLAVES_DEL_ARCHIVO) == 42, "el archivo del robot cambió: revisar `secciones`"
+def test_p13_las_15_secciones_del_archivo_estan_en_la_prueba():
+    assert len(SECCIONES) == 15 and len(LLAVES_DEL_ARCHIVO) == 65, "el archivo del robot cambió: revisar `secciones`"
 
 
 @pytest.mark.parametrize("donde", SECCIONES)
