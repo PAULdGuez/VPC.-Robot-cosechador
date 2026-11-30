@@ -252,6 +252,9 @@ def test_f9c_si_no_se_asento_no_se_llama_final():
     texto_ahogado = sin_etiquetas(pagina(ROBOT, "prueba", [ahogado]))
     assert "no se asentó en 3 s" in texto_ahogado and "Error final de la punta" not in texto_ahogado
     assert "Error final de la punta (tras 3 s de espera)" in sin_etiquetas(pagina(ROBOT, "prueba", [bueno]))
+    # EL RESUMEN DE ARRIBA TAMBIÉN LO DICE EN SU RENGLÓN, Y NO LO DICE DEL QUE SÍ SE ASENTÓ (una mutación que quitaba la
+    # marca del resumen no tumbaba ninguna prueba: 30-nov)
+    assert "(no se asentó)" in texto_ahogado and "(no se asentó)" not in sin_etiquetas(pagina(ROBOT, "prueba", [bueno]))
     # UN BRAZO QUE SIGUE MOVIÉNDOSE (UN MOTOR MUY LENTO) TAMPOCO SE ASENTÓ
     datos = datos_del_robot()
     datos["motores"]["lentisimo"] = dict(datos["motores"]["lento"], velocidad_max_grados_s={"valor": 1.0, "origen": "supuesto"})
